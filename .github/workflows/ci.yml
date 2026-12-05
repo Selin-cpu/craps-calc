@@ -1,0 +1,38 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Compile the program
+        run: gcc -Wall -Wextra -o craps src/craps.c -lm
+
+      - name: Run C unit tests
+        run: |
+          gcc -o test_craps tests/test_craps.c -lm
+          ./test_craps
+
+      - name: Run bash tests
+        run: bash tests/test.sh
+
+      - name: Build Docker image
+        run: docker build -t craps-calc .
+
+      - name: Run Docker container (pass)
+        run: docker run --rm craps-calc pass 10
+
+      - name: Run Docker container (place)
+        run: docker run --rm craps-calc place 25 8
+
+      - name: Run Docker container (invalid input must fail)
+        run: |
+          if docker run --rm craps-calc place 10 7; then
+            echo "Expected an error but the program succeeded"
+            exit 1
+          fi

@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: craps-job
+spec:
+  completions: 3 
+  parallelism: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: craps
+          image: craps-calc
+          imagePullPolicy: Never
+          args: ["place", "10", "6"]

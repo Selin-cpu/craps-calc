@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: craps-pod
+spec:
+  restartPolicy: Never      
+  containers:
+    - name: craps
+      image: craps-calc
+      imagePullPolicy: Never 
+      args: ["pass", "10"] 

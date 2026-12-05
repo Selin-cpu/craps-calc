@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Craps Odds Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #f4f1e8;
+      background: radial-gradient(circle at top, #1f7a4d 0%, #0e3d27 70%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(10, 30, 20, 0.85);
+      border: 2px solid #d4af37;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.7rem;
+      text-align: center;
+      color: #d4af37;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #b9c9bf;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #d4af37;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 1rem;
+      color: #fff;
+      background: #123524;
+      border: 1px solid #3c6b52;
+      border-radius: 8px;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: #d4af37;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.2s;
+    }
+
+    button:hover { filter: brightness(1.1); }
+    button:active { transform: scale(0.98); }
+
+    .btn-calc { background: #d4af37; color: #1a1a1a; }
+    .btn-roll { background: #b3261e; color: #fff; }
+
+    .hidden { display: none; }
+
+    .results {
+      margin-top: 20px;
+      padding: 16px;
+      background: #0b241a;
+      border-radius: 10px;
+      border-left: 4px solid #d4af37;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #1d4a35;
+    }
+    .row:last-child { border-bottom: none; }
+    .row span:first-child { color: #b9c9bf; }
+    .row span:last-child { font-weight: 700; }
+
+    .bad  { color: #ff7b72; }
+    .good { color: #7ee787; }
+
+    .error {
+      margin-top: 20px;
+      padding: 14px;
+      background: #3b1414;
+      border-left: 4px solid #ff7b72;
+      border-radius: 10px;
+      color: #ffb3ad;
+    }
+
+    .dice-area {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px dashed #3c6b52;
+      text-align: center;
+    }
+
+    .dice {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 14px 0 6px;
+    }
+
+    .die {
+      width: 72px;
+      height: 72px;
+      line-height: 72px;
+      font-size: 3.4rem;
+      color: #1a1a1a;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .die.rolling { animation: shake 0.4s; }
+
+    @keyframes shake {
+      0%   { transform: rotate(0deg) translateY(0); }
+      25%  { transform: rotate(-15deg) translateY(-8px); }
+      50%  { transform: rotate(12deg) translateY(0); }
+      75%  { transform: rotate(-8deg) translateY(-4px); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+
+    .roll-text { min-height: 2.6em; color: #b9c9bf; font-size: 0.95rem; }
+
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #7f978a;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Craps Odds Calculator</h1>
+    <p class="subtitle">Win probability, payout and house edge</p>
+
+    <label for="bet">Bet type</label>
+    <select id="bet">
+      <option value="pass">Pass Line</option>
+      <option value="dontpass">Don't Pass</option>
+      <option value="place">Place bet</option>
+    </select>
+
+    <label for="amount">Bet amount</label>
+    <input id="amount" type="number" min="1" step="any" value="10">
+
+    <div id="numberBox" class="hidden">
+      <label for="number">Place number (4, 5, 6, 8, 9, 10)</label>
+      <input id="number" type="number" min="4" max="10" value="6">
+    </div>
+
+    <button class="btn-calc" id="calcBtn">Calculate</button>
+
+    <div id="output"></div>
+
+    <div class="dice-area">
+      <strong>Come-out roll simulator</strong>
+      <div class="dice">
+        <div class="die" id="die1">&#9856;</div>
+        <div class="die" id="die2">&#9855;</div>
+      </div>
+      <div class="roll-text" id="rollText">Press the button to roll two dice.</div>
+      <button class="btn-roll" id="rollBtn">Roll the dice</button>
+    </div>
+
+    <footer>
+      Same formulas as the C program (src/craps.c), rewritten in JavaScript.
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================
+       The browser cannot run C, so the same math from
+       craps.c is written again here in JavaScript.
+       ===================================================== */
+
+    function ways(total) {
+      if (total < 2 || total > 12) return 0;
+      if (total <= 7) return total - 1;
+      return 13 - total;
+    }
+
+    function pointChance(point) {
+      const w = ways(point);
+      return w / (w + 6);
+    }
+
+    function passChance() {
+      let p = (ways(7) + ways(11)) / 36;       
+      for (let n = 4; n <= 10; n++) {
+        if (n !== 7) {
+          p += ways(n) / 36 * pointChance(n);     
+        }
+      }
+      return p;
+    }
+
+    function validPlace(n) {
+      return [4, 5, 6, 8, 9, 10].includes(n);
+    }
+
+    function winChance(bet, number) {
+      if (bet === "pass") return passChance();
+      if (bet === "dontpass") return 1 - passChance() - ways(12) / 36;
+      if (bet === "place" && validPlace(number)) return pointChance(number);
+      return -1;
+    }
+
+    function loseChance(bet, number) {
+      if (bet === "dontpass") return passChance();
+      return 1 - winChance(bet, number);
+    }
+
+    function payout(bet, number) {
+      if (bet === "place") {
+        if (number === 4 || number === 10) return 9 / 5;
+        if (number === 5 || number === 9) return 7 / 5;
+        return 7 / 6;
+      }
+      return 1;
+    }
+
+    function expectedValue(bet, amount, number) {
+      const win = winChance(bet, number);
+      const lose = loseChance(bet, number);
+      return amount * (win * payout(bet, number) - lose);
+    }
+
+
+    const betSelect = document.getElementById("bet");
+    const numberBox = document.getElementById("numberBox");
+    const output = document.getElementById("output");
+
+    betSelect.addEventListener("change", function () {
+      numberBox.classList.toggle("hidden", betSelect.value !== "place");
+    });
+
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+
+    function calculate() {
+      const bet = betSelect.value;
+      const amount = parseFloat(document.getElementById("amount").value);
+      const number = parseInt(document.getElementById("number").value, 10);
+
+      const win = winChance(bet, number);
+
+      if (win < 0 || isNaN(amount) || amount <= 0) {
+        output.innerHTML =
+          '<div class="error">Error: invalid bet, amount or number. ' +
+          'Place numbers must be 4, 5, 6, 8, 9 or 10.</div>';
+        return;
+      }
+
+      const ev = expectedValue(bet, amount, number);
+      const edge = -ev / amount * 100;
+      const evClass = ev < 0 ? "bad" : "good";
+
+      output.innerHTML =
+        '<div class="results">' +
+          '<div class="row"><span>Bet</span><span>' + betSelect.options[betSelect.selectedIndex].text + '</span></div>' +
+          '<div class="row"><span>Amount</span><span>' + amount.toFixed(2) + '</span></div>' +
+          '<div class="row"><span>Win probability</span><span>' + (win * 100).toFixed(2) + '%</span></div>' +
+          '<div class="row"><span>Payout if win</span><span>' + (amount * payout(bet, number)).toFixed(2) + '</span></div>' +
+          '<div class="row"><span>Expected value</span><span class="' + evClass + '">' + ev.toFixed(2) + '</span></div>' +
+          '<div class="row"><span>House edge</span><span>' + edge.toFixed(2) + '%</span></div>' +
+        '</div>';
+    }
+
+
+    const FACES = ["\u2680", "\u2681", "\u2682", "\u2683", "\u2684", "\u2685"];
+
+    document.getElementById("rollBtn").addEventListener("click", rollDice);
+
+    function rollDice() {
+      const die1 = document.getElementById("die1");
+      const die2 = document.getElementById("die2");
+      const text = document.getElementById("rollText");
+
+      const a = Math.floor(Math.random() * 6) + 1;
+      const b = Math.floor(Math.random() * 6) + 1;
+      const total = a + b;
+
+      [die1, die2].forEach(function (d) {
+        d.classList.remove("rolling");
+        void d.offsetWidth;
+        d.classList.add("rolling");
+      });
+
+      die1.textContent = FACES[a - 1];
+      die2.textContent = FACES[b - 1];
+
+      let meaning;
+      if (total === 7 || total === 11) {
+        meaning = "Natural! Pass Line wins.";
+      } else if (total === 2 || total === 3 || total === 12) {
+        meaning = "Craps! Pass Line loses.";
+      } else {
+        meaning = "The point is " + total + ". Roll " + total + " again before a 7 to win.";
+      }
+
+      text.innerHTML = "You rolled <strong>" + a + " + " + b + " = " + total + "</strong><br>" + meaning;
+    }
+  </script>
+</body>
+</html>
